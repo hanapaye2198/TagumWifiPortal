@@ -1,0 +1,24 @@
+{
+    "sources": [
+        {
+            "id": "hacker-news",
+            "name": "Hacker News",
+            "base_url": "https://news.ycombinator.com/",
+            "parser": "hackerNews",
+            "max_articles": 8
+        },
+        {
+            "id": "example-generic-placeholder",
+            "name": "Generic listing example (disabled)",
+            "base_url": "https://example.com/",
+            "parser": "generic",
+            "article_selector": "article.post",
+            "title_selector": "h2 a",
+            "link_selector": "h2 a",
+            "content_selector": "p.excerpt",
+            "image_selector": "img.thumb",
+            "max_articles": 5,
+            "enabled": false
+        }
+    ]
+}

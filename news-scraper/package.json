@@ -1,0 +1,20 @@
+{
+    "name": "tagumwifi-news-scraper",
+    "version": "2.0.0",
+    "private": true,
+    "description": "News scraper microservice for Laravel moderation pipeline",
+    "type": "module",
+    "main": "scraper.js",
+    "scripts": {
+        "start": "node scraper.js",
+        "scrape:once": "node scraper.js --once",
+        "scrape:dry": "node scraper.js --dry-run",
+        "scrape:test": "node scraper.js --test"
+    },
+    "dependencies": {
+        "axios": "^1.13.6",
+        "cheerio": "^1.2.0",
+        "dotenv": "^17.3.0",
+        "node-cron": "^3.0.3"
+    }
+}

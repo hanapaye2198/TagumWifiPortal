@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
+        $this->call(AnnouncementContentSeeder::class);
         $this->call(VoucherDemoSeeder::class);
     }
 }

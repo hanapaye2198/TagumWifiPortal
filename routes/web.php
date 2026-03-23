@@ -1,26 +1,37 @@
 <?php
 
+use App\Http\Controllers\Admin\AnnouncementAdminController;
+use App\Http\Controllers\Admin\NewsModerationController;
 use App\Http\Controllers\Admin\TransactionAdminController;
 use App\Http\Controllers\Admin\VoucherAdminController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MockPaymentController;
+use App\Http\Controllers\PortalUserVoucherLookupController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('welcome');
-})->name('home');
+Route::get('/', HomeController::class)->name('home');
+
+Route::get('payment/mock', MockPaymentController::class)->name('payment.mock');
+Route::get('portal/user-voucher', PortalUserVoucherLookupController::class)->name('portal.user-voucher');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', function () {
         return Inertia::render('dashboard');
     })->name('dashboard');
 
-    Route::get('announcements', function () {
-        return Inertia::render('admin/announcements');
-    })->name('announcements');
+    Route::get('announcements', [AnnouncementAdminController::class, 'index'])->name('announcements');
+    Route::post('announcements', [AnnouncementAdminController::class, 'store'])->name('announcements.store');
+    Route::put('announcements/{announcement}', [AnnouncementAdminController::class, 'update'])->name('announcements.update');
+    Route::post('announcements/{announcement}/approve', [AnnouncementAdminController::class, 'approve'])->name('announcements.approve');
+    Route::post('announcements/{announcement}/draft', [AnnouncementAdminController::class, 'draft'])->name('announcements.draft');
+    Route::delete('announcements/{announcement}', [AnnouncementAdminController::class, 'destroy'])->name('announcements.destroy');
 
-    Route::get('news-moderation', function () {
-        return Inertia::render('admin/news-moderation');
-    })->name('news-moderation');
+    Route::get('news-moderation', [NewsModerationController::class, 'index'])->name('news-moderation');
+    Route::put('news-moderation/{newsItem}', [NewsModerationController::class, 'update'])->name('news-moderation.update');
+    Route::post('news-moderation/{newsItem}/approve', [NewsModerationController::class, 'approve'])->name('news-moderation.approve');
+    Route::post('news-moderation/{newsItem}/reject', [NewsModerationController::class, 'reject'])->name('news-moderation.reject');
+    Route::post('news-moderation/{newsItem}/restore', [NewsModerationController::class, 'restore'])->name('news-moderation.restore');
 
     Route::get('analytics', function () {
         return Inertia::render('admin/analytics');

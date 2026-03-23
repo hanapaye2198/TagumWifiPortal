@@ -43,7 +43,9 @@ class UserVoucherController extends Controller
                 'code' => $voucher->code,
                 'duration' => $voucher->duration,
                 'status' => $voucher->status,
+                'assigned_at' => $voucher->assigned_at?->toIso8601String(),
                 'expires_at' => $voucher->expires_at?->toIso8601String(),
+                'payment_method' => $voucher->transactions()->latest('id')->value('payment_method'),
             ],
             'instructions' => 'Connect to TagumWiFi hotspot and enter this code when prompted. Session time starts when you connect.',
         ]);

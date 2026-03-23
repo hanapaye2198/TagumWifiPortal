@@ -1,15 +1,14 @@
 import AppLogoIcon from '@/components/app-logo-icon';
+import WebHotspotPortalPanel from '@/components/portal/web-hotspot-portal-panel';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import {
     ArrowRight,
     CheckCircle2,
     ChevronRight,
-    Download,
     Globe,
     Info,
     Megaphone,
@@ -31,6 +30,7 @@ interface FeedItem {
     title: string;
     content: string;
     image?: string;
+    url?: string;
     created_at: string;
 }
 
@@ -41,9 +41,9 @@ interface WelcomeProps extends SharedData {
 
 const steps = [
     {
-        icon: Download,
-        title: 'Download App',
-        desc: 'Install the official app from the link below.',
+        icon: Globe,
+        title: 'Open Web Portal',
+        desc: 'Use the web portal below or the mobile app to continue.',
         color: 'from-blue-500 to-cyan-500',
         bgColor: 'bg-blue-500/10',
     },
@@ -88,7 +88,6 @@ const features = [
 
 export default function Welcome() {
     const { auth, announcements = [], news = [] } = usePage<WelcomeProps>().props;
-    const [voucherCode, setVoucherCode] = useState('');
     const heroRef = useRef<HTMLElement>(null);
     const { scrollYProgress } = useScroll({
         target: heroRef,
@@ -113,7 +112,7 @@ export default function Welcome() {
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-white via-gray-50 to-white dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
-            <Head title={`Welcome — ${appName}`} />
+            <Head title={`Welcome - ${appName}`} />
 
             {/* Mobile CTA */}
             <motion.div
@@ -123,11 +122,11 @@ export default function Welcome() {
                 className="fixed bottom-0 left-0 right-0 z-50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden"
             >
                 <a
-                    href="#download"
+                    href="#portal"
                     className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 px-6 py-4 text-base font-semibold text-white shadow-lg shadow-blue-500/25 transition-all hover:shadow-xl hover:shadow-blue-500/30 active:scale-[0.98]"
                 >
-                    <Download className="size-5 shrink-0" aria-hidden />
-                    Download app to connect
+                    <Wifi className="size-5 shrink-0" aria-hidden />
+                    Open web portal
                 </a>
             </motion.div>
 
@@ -223,10 +222,10 @@ export default function Welcome() {
                                     className="h-12 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 px-8 text-base font-semibold shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/30 transition-all hover:scale-105"
                                     asChild
                                 >
-                                    <Link href={route('login')}>
-                                        Connect now
+                                    <a href="#portal">
+                                        Open web portal
                                         <ChevronRight className="ml-2 size-4" />
-                                    </Link>
+                                    </a>
                                 </Button>
                                 <Button size="lg" variant="outline" className="h-12 rounded-2xl border-gray-300 bg-white/80 backdrop-blur-sm text-base font-semibold hover:bg-gray-50 hover:border-blue-300 dark:border-gray-600 dark:bg-gray-900/80 dark:hover:bg-gray-800" asChild>
                                     <a href="#download">Download app</a>
@@ -317,7 +316,7 @@ export default function Welcome() {
                             >
                                 <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Get the mobile app</h2>
                                 <p className="mt-4 text-pretty text-gray-600 dark:text-gray-400">
-                                    Manage your connection, buy vouchers, and stay informed — all in one place, optimized for life on the go.
+                                    Manage your connection, buy vouchers, and stay informed - all in one place, optimized for life on the go.
                                 </p>
                                 <div className="mt-8 flex flex-wrap justify-center gap-4 lg:justify-start">
                                     <motion.button
@@ -503,13 +502,17 @@ export default function Welcome() {
                                         <div className="min-w-0 flex-1">
                                             <h3 className="line-clamp-2 font-semibold">{item.title}</h3>
                                             <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-gray-600 dark:text-gray-400">{item.content}</p>
-                                            <Link
-                                                href="#"
-                                                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-500 dark:text-blue-400 transition-colors"
-                                            >
-                                                Read more
-                                                <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
-                                            </Link>
+                                            {item.url ? (
+                                                <a
+                                                    href={item.url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 transition-colors hover:text-blue-500 dark:text-blue-400"
+                                                >
+                                                    Read more
+                                                    <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                                                </a>
+                                            ) : null}
                                         </div>
                                     </motion.article>
                                 ))
@@ -522,52 +525,29 @@ export default function Welcome() {
                     </motion.section>
                 </div>
 
-                {/* Voucher CTA */}
+                {/* Web Portal */}
                 <motion.section
                     initial={{ opacity: 0, y: 50 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.6 }}
-                    className="mt-20 lg:mt-24"
+                    className="mt-20 scroll-mt-24 lg:mt-24"
+                    id="portal"
                 >
-                    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-gray-900 to-blue-950 px-6 py-12 text-center text-white shadow-2xl sm:px-10 lg:px-12 lg:py-16">
+                    <div className="mb-8 text-center">
+                        <p className="text-sm font-semibold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">Web Portal</p>
+                        <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Buy and redeem vouchers from Laravel</h2>
+                        <p className="mx-auto mt-4 max-w-3xl text-gray-600 dark:text-gray-400">
+                            The same mobile voucher flow is now available in the Laravel web app. Save your hotspot account, open checkout, wait for voucher assignment, and start the session from this page.
+                        </p>
+                    </div>
+                    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-cyan-50 via-white to-blue-50/70 px-6 py-8 shadow-2xl sm:px-8 lg:px-10 dark:from-cyan-950/20 dark:via-gray-950 dark:to-blue-950/20">
                         <div className="absolute inset-0 overflow-hidden">
-                            <div className="absolute -top-40 -right-40 h-80 w-80 rounded-full bg-blue-500/20 blur-3xl animate-pulse" />
-                            <div className="absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-cyan-500/20 blur-3xl animate-pulse delay-1000" />
+                            <div className="absolute -top-40 -right-40 h-80 w-80 rounded-full bg-cyan-500/15 blur-3xl" />
+                            <div className="absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl" />
                         </div>
-                        <div className="relative mx-auto max-w-xl">
-                            <motion.div
-                                animate={{
-                                    scale: [1, 1.1, 1],
-                                    rotate: [0, 5, -5, 0]
-                                }}
-                                transition={{
-                                    duration: 4,
-                                    repeat: Infinity,
-                                    repeatDelay: 3
-                                }}
-                                className="mx-auto mb-6 w-16 h-16 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center"
-                            >
-                                <Wifi className="size-8 text-white" aria-hidden />
-                            </motion.div>
-                            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Already have a voucher?</h2>
-                            <p className="mt-4 text-pretty text-gray-300 sm:text-base">Enter your code on the hotspot login page or below to start browsing.</p>
-                            <div className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
-                                <Input
-                                    type="text"
-                                    placeholder="Enter voucher code"
-                                    value={voucherCode}
-                                    onChange={(e) => setVoucherCode(e.target.value)}
-                                    className="h-12 w-full rounded-xl border-none bg-white/10 backdrop-blur-sm text-white placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-blue-400"
-                                />
-                                <Button
-                                    type="button"
-                                    className="h-12 shrink-0 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 px-8 font-semibold hover:from-blue-600 hover:to-cyan-600 transition-all shadow-lg hover:shadow-xl"
-                                >
-                                    Connect Now
-                                    <ArrowRight className="ml-2 size-4" />
-                                </Button>
-                            </div>
+                        <div className="relative">
+                            <WebHotspotPortalPanel />
                         </div>
                     </div>
                 </motion.section>
@@ -587,7 +567,7 @@ export default function Welcome() {
                                 </span>
                             </div>
                             <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-                                Quality public internet for Tagum — fast, secure, and built for everyday use.
+                                Quality public internet for Tagum - fast, secure, and built for everyday use.
                             </p>
                         </div>
                         <div>
@@ -623,7 +603,7 @@ export default function Welcome() {
                         </div>
                     </div>
                     <div className="mt-12 border-t border-gray-200 pt-8 text-center text-xs text-gray-400 dark:border-gray-800">
-                        © {new Date().getFullYear()} {appName}. All rights reserved.
+                        Copyright {new Date().getFullYear()} {appName}. All rights reserved.
                     </div>
                 </div>
             </footer>

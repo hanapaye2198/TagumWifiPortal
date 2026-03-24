@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "Tagum City WiFi Portal",
+    "slug": "tagum-city-wifi-portal",
+    "owner": "arnians",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/tagum-app-icon.png",
+    "scheme": "tagumwifi",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "icon": "./assets/images/tagum-app-icon.png"
+    },
+    "android": {
+      "package": "gov.tagumcity.wifiportal",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#1085A2",
+        "foregroundImage": "./assets/images/tagum-app-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/tagum-app-icon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Tagum City WiFi Portal to scan the official WiFi QR code for hotspot account setup and voucher activation."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1085A2",
+          "image": "./assets/images/tagum-app-icon-foreground.png",
+          "imageWidth": 180
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f911eb0e-7c87-4853-8b8b-26f243b73115"
+      },
+      "router": {}
+    },
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

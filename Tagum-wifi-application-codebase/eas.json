@@ -1,0 +1,31 @@
+{
+  "cli": {
+    "version": ">= 16.6.1",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "preview": {
+      "credentialsSource": "local",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "demoSlim": {
+      "extends": "preview",
+      "env": {
+        "EXPO_DEMO_ARM64_ONLY": "true",
+        "EXPO_MINIFY_RELEASE": "true",
+        "EXPO_SHRINK_RELEASE_RESOURCES": "true"
+      },
+      "android": {
+        "gradleCommand": ":app:assembleRelease"
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "app-bundle"
+      }
+    }
+  }
+}

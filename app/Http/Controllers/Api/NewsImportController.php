@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\ScrapedNews;
+use App\Support\CanonicalUrl;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -25,9 +27,24 @@ class NewsImportController extends Controller
             'category' => 'nullable|string|max:64',
         ]);
 
+        $validated['url'] = CanonicalUrl::normalize($validated['url']);
         $validated['status'] = $validated['status'] ?? 'pending';
 
-        if (ScrapedNews::where('url', $validated['url'])->exists()) {
+        try {
+            $record = ScrapedNews::create([
+                'url' => $validated['url'],
+                'title' => $validated['title'],
+                'content' => $validated['content'] ?? null,
+                'image_url' => $validated['image_url'] ?? null,
+                'source' => $validated['source'],
+                'status' => $validated['status'],
+                'category' => $validated['category'] ?? null,
+            ]);
+        } catch (QueryException $exception) {
+            if (! $this->isDuplicateUrlViolation($exception)) {
+                throw $exception;
+            }
+
             Log::debug('News import duplicate skipped', ['url' => $validated['url']]);
 
             return response()->json([
@@ -36,16 +53,6 @@ class NewsImportController extends Controller
             ], 409);
         }
 
-        $record = ScrapedNews::create([
-            'url' => $validated['url'],
-            'title' => $validated['title'],
-            'content' => $validated['content'] ?? null,
-            'image_url' => $validated['image_url'] ?? null,
-            'source' => $validated['source'],
-            'status' => $validated['status'],
-            'category' => $validated['category'] ?? null,
-        ]);
-
         Log::debug('News import stored', ['id' => $record->id, 'url' => $record->url]);
 
         return response()->json([
@@ -53,5 +60,16 @@ class NewsImportController extends Controller
             'duplicate' => false,
             'data' => $record->toArray(),
         ], 201);
+    }
+
+    private function isDuplicateUrlViolation(QueryException $exception): bool
+    {
+        $sqlState = (string) $exception->getCode();
+        $message = strtolower($exception->getMessage());
+
+        return in_array($sqlState, ['23000', '23505'], true)
+            || str_contains($message, 'duplicate')
+            || str_contains($message, 'unique')
+            || str_contains($message, 'scraped_news_url_unique');
     }
 }

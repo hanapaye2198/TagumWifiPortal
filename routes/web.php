@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\VoucherAdminController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MockPaymentController;
 use App\Http\Controllers\PortalUserVoucherLookupController;
+use App\Http\Controllers\PortalUserVouchersLookupController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -14,6 +15,7 @@ Route::get('/', HomeController::class)->name('home');
 
 Route::get('payment/mock', MockPaymentController::class)->name('payment.mock');
 Route::get('portal/user-voucher', PortalUserVoucherLookupController::class)->name('portal.user-voucher');
+Route::get('portal/user-vouchers', PortalUserVouchersLookupController::class)->name('portal.user-vouchers');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', function () {

@@ -5,7 +5,9 @@ import path from 'path';
 import { runParser } from '../parsers/index.js';
 import { detectCategory } from '../utils/category.js';
 import { keywordFilter } from '../utils/keywords.js';
+import { canonicalizeUrl } from '../utils/url.js';
 import { importArticle } from './apiClient.js';
+import { enrichArticleWithDetail } from './articleDetailService.js';
 import { loadSeenUrls, rememberUrl, saveSeenUrls } from './cacheService.js';
 
 const BROWSER_HEADERS = {
@@ -46,11 +48,7 @@ function normalizeArticle(raw) {
     if (!imageUrl && fallbackImage) {
         imageUrl = fallbackImage;
     }
-    let url = raw.url || '';
-    if (url.length > MAX_URL_LEN) {
-        console.warn(`[warn] URL longer than ${MAX_URL_LEN} chars; truncating for DB unique index`);
-        url = url.slice(0, MAX_URL_LEN);
-    }
+    const url = clampUrl(canonicalizeUrl(raw.url || ''));
     return {
         title: raw.title,
         content: raw.content,
@@ -102,15 +100,18 @@ export async function runScrapePipeline(options = {}) {
         }
 
         for (const raw of items) {
-            const article = normalizeArticle(raw);
-            article.category = detectCategory(article.url, article.title, article.content || '');
+            const normalized = normalizeArticle(raw);
 
-            const kw = keywordFilter(article.title, article.content || '');
-            if (!kw.allowed) {
-                skipped.keyword += 1;
-                if (testMode || dryRun) {
-                    console.log(`[skip keyword] ${article.url} — ${kw.reason}`);
-                }
+            if (!normalized.url || seen.has(normalized.url) || batchUrls.has(normalized.url)) {
+                skipped.duplicateLocal += 1;
+                continue;
+            }
+
+            const article = await enrichArticleWithDetail(normalized, source);
+            article.url = clampUrl(canonicalizeUrl(article.url || normalized.url));
+
+            if (!article.url) {
+                skipped.parser += 1;
                 continue;
             }
 
@@ -118,6 +119,18 @@ export async function runScrapePipeline(options = {}) {
                 skipped.duplicateLocal += 1;
                 continue;
             }
+
+            article.category = detectCategory(article.url, article.title, article.content || '');
+
+            const kw = keywordFilter(article.title, article.content || '');
+            if (!kw.allowed) {
+                skipped.keyword += 1;
+                if (testMode || dryRun) {
+                    console.log(`[skip keyword] ${article.url} - ${kw.reason}`);
+                }
+                continue;
+            }
+
             batchUrls.add(article.url);
 
             scraped.push({
@@ -172,4 +185,13 @@ export async function runScrapePipeline(options = {}) {
         skipped,
         items: scraped,
     };
+}
+
+function clampUrl(url) {
+    if (url.length > MAX_URL_LEN) {
+        console.warn(`[warn] URL longer than ${MAX_URL_LEN} chars; truncating for DB unique index`);
+        return url.slice(0, MAX_URL_LEN);
+    }
+
+    return url;
 }

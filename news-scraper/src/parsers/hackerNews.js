@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio';
 
 import { cleanText, limitLength } from '../utils/text.js';
-import { resolveUrl } from '../utils/url.js';
+import { canonicalizeUrl, resolveUrl } from '../utils/url.js';
 
 /**
  * Stable parser for news.ycombinator.com front page.
@@ -23,7 +23,9 @@ export function parseHackerNews(html, source) {
         if (!title || !href) {
             return;
         }
-        const url = href.startsWith('http') ? href : resolveUrl(href, 'https://news.ycombinator.com/');
+        const url = href.startsWith('http')
+            ? canonicalizeUrl(href)
+            : resolveUrl(href, 'https://news.ycombinator.com/');
         const site = cleanText($(row).find('.sitestr').first().text()) || 'news.ycombinator.com';
         const content = limitLength(
             cleanText(`Listed on Hacker News (outbound: ${site}). Open URL for full article.`),

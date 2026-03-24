@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Voucher;
+use App\Support\VoucherLookupPayload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -39,15 +40,8 @@ class UserVoucherController extends Controller
         }
 
         return response()->json([
-            'voucher' => [
-                'code' => $voucher->code,
-                'duration' => $voucher->duration,
-                'status' => $voucher->status,
-                'assigned_at' => $voucher->assigned_at?->toIso8601String(),
-                'expires_at' => $voucher->expires_at?->toIso8601String(),
-                'payment_method' => $voucher->transactions()->latest('id')->value('payment_method'),
-            ],
-            'instructions' => 'Connect to TagumWiFi hotspot and enter this code when prompted. Session time starts when you connect.',
+            'voucher' => VoucherLookupPayload::item($voucher),
+            'instructions' => VoucherLookupPayload::instructions(),
         ]);
     }
 }

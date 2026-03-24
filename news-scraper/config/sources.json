@@ -5,6 +5,7 @@
             "name": "Hacker News",
             "base_url": "https://news.ycombinator.com/",
             "parser": "hackerNews",
+            "fetch_detail": true,
             "max_articles": 8
         },
         {
@@ -17,6 +18,10 @@
             "link_selector": "h2 a",
             "content_selector": "p.excerpt",
             "image_selector": "img.thumb",
+            "fetch_detail": true,
+            "detail_article_selector": "article.post-detail",
+            "detail_content_selector": "article.post-detail p",
+            "detail_image_selector": "article.post-detail img.hero",
             "max_articles": 5,
             "enabled": false
         }

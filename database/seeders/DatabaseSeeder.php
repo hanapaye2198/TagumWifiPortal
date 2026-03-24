@@ -20,5 +20,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call(AnnouncementContentSeeder::class);
         $this->call(VoucherDemoSeeder::class);
+        $this->call(HotspotAccountVoucherSeeder::class);
     }
 }
